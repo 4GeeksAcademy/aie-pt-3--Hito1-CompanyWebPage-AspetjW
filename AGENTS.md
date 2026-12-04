@@ -1,7 +1,7 @@
 # 🤖 AGENTS.md - Protocolo de Inicialización y Gobernanza
 
 ## 📌 Versión
-**1.0.0** | 21 de noviembre de 2026
+**1.0.1** | 4 de diciembre de 2026 (actualizado con mapeo monorepo completo)
 
 ---
 
@@ -24,9 +24,12 @@ Este archivo define el protocolo de inicialización, flujo de trabajo y gobernan
 
 **Qué Validar**:
 - ✓ Entender los 4 problemas críticos de HealthCore
-- ✓ Conocer el stack: Next.js, TypeScript, Tailwind, Node.js
-- ✓ Ubicación exacta de `/uis/talent-pipeline-tracker`, `/src/utils`, `/services`
-- ✓ Restricciones: sin Redux, sin `any`, TypeScript strict mode
+- ✓ Conocer el stack: Next.js (M3), TypeScript, Tailwind, Node.js, Python FastAPI
+- ✓ Ubicación exacta del monorepo:
+  - **Frontend**: `/uis/talent-pipeline-tracker` (Next.js), `/uis/website` (corporativo), `/uis/backoffice` (admin, futuro)
+  - **Utilidades**: `/src/utils` (TypeScript puro, M2)
+  - **Backend**: `/services/api` (FastAPI Python 3.11+)
+- ✓ Restricciones: sin Redux, sin `any`, TypeScript strict mode, sin CSS personalizado fuera de Tailwind
 
 ### PASO 2️⃣: Revisar Briefing Empresarial
 **Tiempo**: 3 minutos  
