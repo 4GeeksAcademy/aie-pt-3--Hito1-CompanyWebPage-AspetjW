@@ -230,10 +230,11 @@ export function generarReporteEstadisticasReclamaciones(
     }
   }
 
+  // Razones de rechazo más comunes (Top 5)
   const razonesRechazoMasComunes = Object.entries(contadorRazones)
     .map(([razon, cantidad]) => ({ razon, cantidad }))
     .sort((a, b) => b.cantidad - a.cantidad)
-    .slice(0, 10);
+    .slice(0, 5);
 
   return {
     totalReclamaciones: reclamaciones.length,
@@ -349,6 +350,8 @@ export function generarReporteDesempenoProveedor(
       proveedoresPorTipo: {} as Record<TipoProveedor, number>,
       proveedoresTopVolumen: [],
       proveedoresPorRegion: { US: 0, UK: 0 },
+      desempenoPorRegion: [],
+      especialidadesMasComunes: [],
     };
   }
 
@@ -369,15 +372,59 @@ export function generarReporteDesempenoProveedor(
     UK: conteosPorRegion["UK"] || 0,
   };
 
-  // Top proveedores por volumen
+  // Top proveedores por volumen (Top 5)
   const proveedoresTopVolumen = [...proveedores]
     .sort((a, b) => b.reclamacionesEnviadas - a.reclamacionesEnviadas)
-    .slice(0, 10)
+    .slice(0, 5)
     .map((p) => ({
       id: p.id,
       nombre: p.nombre,
       reclamacionesEnviadas: p.reclamacionesEnviadas,
     }));
+
+  // Desempeño por región
+  const proveedoresUS = proveedores.filter((p) => p.region === "US");
+  const proveedoresUK = proveedores.filter((p) => p.region === "UK");
+
+  const desempenoPorRegion = [
+    {
+      region: "US" as const,
+      totalProveedores: proveedoresUS.length,
+      tasaDenegacionPromedio: promediarPorPropiedad(
+        proveedoresUS,
+        "tasaDenegacion"
+      ),
+      montoPromedioRegion: promediarPorPropiedad(
+        proveedoresUS,
+        "montoPromedioCita"
+      ),
+    },
+    {
+      region: "UK" as const,
+      totalProveedores: proveedoresUK.length,
+      tasaDenegacionPromedio: promediarPorPropiedad(
+        proveedoresUK,
+        "tasaDenegacion"
+      ),
+      montoPromedioRegion: promediarPorPropiedad(
+        proveedoresUK,
+        "montoPromedioCita"
+      ),
+    },
+  ];
+
+  // Especialidades más comunes
+  const contadorEspecialidades: Record<string, number> = {};
+  for (const prov of proveedores) {
+    for (const esp of prov.especialidades) {
+      contadorEspecialidades[esp] = (contadorEspecialidades[esp] || 0) + 1;
+    }
+  }
+
+  const especialidadesMasComunes = Object.entries(contadorEspecialidades)
+    .map(([especialidad, cantidad]) => ({ especialidad, cantidad }))
+    .sort((a, b) => b.cantidad - a.cantidad)
+    .slice(0, 10);
 
   return {
     totalProveedores: proveedores.length,
@@ -389,6 +436,8 @@ export function generarReporteDesempenoProveedor(
     proveedoresPorTipo,
     proveedoresTopVolumen,
     proveedoresPorRegion,
+    desempenoPorRegion,
+    especialidadesMasComunes,
   };
 }
 
@@ -415,6 +464,7 @@ export function generarReportePrediccionInasistencia(
       inasistenciasPorTipoVisita: { PRESENCIAL: 0, TELEMEDICA: 0 },
       pacientesAltoRiesgo: 0,
       correlacionEdadNoShow: 0,
+      pacientesAltoRiesgoTop10: [],
     };
   }
 
@@ -445,22 +495,74 @@ export function generarReportePrediccionInasistencia(
     (p) => p.puntuacionRiesgo > 70
   ).length;
 
-  // Correlación edad-no-show (simplificado: contar pacientes jóvenes vs mayores con inasistencias)
+  // Correlación edad-no-show: calcular coeficiente de correlación real
   let correlacionEdadNoShow = 0;
+  let pacientesAltoRiesgoTop10: Array<{
+    idPaciente: string;
+    puntuacionRiesgo: number;
+    citasFaltadas: number;
+  }> = [];
+
   if (pacientes.length > 0 && faltadas.length > 0) {
     const hoy = new Date();
-    const pacientesFaltadaIds = new Set(faltadas.map((c) => c.idPaciente));
-    const pacientesConFaltadas = pacientes.filter((p) =>
-      pacientesFaltadaIds.has(p.id)
+    
+    // Mapear pacientes a sus citas faltadas
+    const pacientesConMetricas = pacientes.map((p) => {
+      const edad = hoy.getFullYear() - p.fechaNacimiento.getFullYear();
+      const citasFaltadas = faltadas.filter(
+        (c) => c.idPaciente === p.id
+      ).length;
+      return {
+        idPaciente: p.id,
+        edad,
+        puntuacionRiesgo: p.puntuacionRiesgo,
+        citasFaltadas,
+      };
+    });
+
+    // Calcular correlación real (Pearson-like)
+    const pacientesConFaltadas = pacientesConMetricas.filter(
+      (p) => p.citasFaltadas > 0
     );
 
     if (pacientesConFaltadas.length > 0) {
-      const edadPromedio = pacientesConFaltadas.reduce((suma, p) => {
-        const edad = hoy.getFullYear() - p.fechaNacimiento.getFullYear();
-        return suma + edad;
-      }, 0) / pacientesConFaltadas.length;
-      correlacionEdadNoShow = Math.round(edadPromedio);
+      const edades = pacientesConFaltadas.map((p) => p.edad);
+      const inasistencias = pacientesConFaltadas.map((p) => p.citasFaltadas);
+
+      const edadPromedio =
+        edades.reduce((a, b) => a + b, 0) / edades.length;
+      const inasisPromedio =
+        inasistencias.reduce((a, b) => a + b, 0) / inasistencias.length;
+
+      let numerador = 0;
+      let denominadorEdad = 0;
+      let denominadorInasis = 0;
+
+      for (let i = 0; i < edades.length; i++) {
+        const edadDiff = edades[i] - edadPromedio;
+        const inasisDiff = inasistencias[i] - inasisPromedio;
+        numerador += edadDiff * inasisDiff;
+        denominadorEdad += edadDiff * edadDiff;
+        denominadorInasis += inasisDiff * inasisDiff;
+      }
+
+      const denominador = Math.sqrt(denominadorEdad * denominadorInasis);
+      correlacionEdadNoShow =
+        denominador > 0
+          ? Math.round((numerador / denominador) * 100)
+          : 0;
     }
+
+    // Top 10 pacientes de alto riesgo (por puntuación + citas faltadas)
+    pacientesAltoRiesgoTop10 = pacientesConMetricas
+      .filter((p) => p.puntuacionRiesgo > 70 && p.citasFaltadas > 0)
+      .map((p) => ({
+        idPaciente: p.idPaciente,
+        puntuacionRiesgo: p.puntuacionRiesgo,
+        citasFaltadas: p.citasFaltadas,
+      }))
+      .sort((a, b) => b.puntuacionRiesgo - a.puntuacionRiesgo)
+      .slice(0, 10);
   }
 
   return {
@@ -471,5 +573,6 @@ export function generarReportePrediccionInasistencia(
     inasistenciasPorTipoVisita,
     pacientesAltoRiesgo,
     correlacionEdadNoShow,
+    pacientesAltoRiesgoTop10,
   };
 }

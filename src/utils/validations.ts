@@ -25,12 +25,16 @@ function esCorreoValido(correo: string): boolean {
 }
 
 /**
- * Valida que un valor sea un número positivo
+ * Valida que un valor sea un número positivo (> 0 para cantidades económicas)
  * @param valor - Valor a validar
+ * @param puedeSerCero - Si se permite cero
  * @returns true si es número positivo
  */
-function esNumeroPositivo(valor: unknown): boolean {
-  return typeof valor === "number" && valor >= 0 && isFinite(valor);
+function esNumeroPositivo(valor: unknown, puedeSerCero = true): boolean {
+  if (typeof valor !== "number" || !isFinite(valor)) return false;
+  if (valor < 0) return false;
+  if (!puedeSerCero && valor === 0) return false;
+  return true;
 }
 
 /**
@@ -176,6 +180,13 @@ export function validarReclamacion(
 
   // Validar razones de rechazo
   if (Array.isArray(reclamacion.razonesRechazo)) {
+    // Si es DENEGADA o PARCIALMENTE_APROBADA, debe tener razones
+    if (["DENEGADA", "PARCIALMENTE_APROBADA"].includes(reclamacion.estado)) {
+      if (reclamacion.razonesRechazo.length === 0) {
+        errores.push(`Reclamación ${reclamacion.estado} debe tener al menos una razón de rechazo`);
+      }
+    }
+
     const razonesUnicas = new Set(reclamacion.razonesRechazo);
     if (razonesUnicas.size !== reclamacion.razonesRechazo.length) {
       errores.push("Razones de rechazo contienen duplicados");
@@ -189,6 +200,13 @@ export function validarReclamacion(
     }
   } else {
     errores.push("Razones de rechazo debe ser un array");
+  }
+
+  // Si es DENEGADA, montoDenegado debe coincidir con montoReclamacion
+  if (reclamacion.estado === "DENEGADA") {
+    if (Math.abs(montoDenegado - montoReclamacion) > tolerancia) {
+      errores.push("En reclamación DENEGADA, monto denegado debe ser igual al monto reclamación");
+    }
   }
 
   // Validar notas
@@ -340,11 +358,11 @@ export function validarProveedor(
     errores.push("Tipo de proveedor inválido");
   }
 
-  // NPI
+  // NPI (máximo 10 dígitos)
   if (!esStringValido(proveedor.npi)) {
     errores.push("NPI del proveedor es obligatorio");
-  } else if (proveedor.npi.length < 10 || !/^\d+$/.test(proveedor.npi)) {
-    errores.push("NPI debe tener al menos 10 caracteres numéricos");
+  } else if (!/^\d{1,10}$/.test(proveedor.npi)) {
+    errores.push("NPI debe contener de 1 a 10 dígitos numéricos");
   }
 
   // Reclamaciones y tasa de denegación
@@ -358,9 +376,9 @@ export function validarProveedor(
     errores.push("Tasa de denegación debe estar entre 0 y 100");
   }
 
-  // Monto promedio
-  if (!esNumeroPositivo(proveedor.montoPromedioCita)) {
-    errores.push("Monto promedio de cita debe ser no negativo");
+  // Monto promedio (debe ser > 0)
+  if (!esNumeroPositivo(proveedor.montoPromedioCita, false)) {
+    errores.push("Monto promedio de cita debe ser mayor a 0");
   }
 
   // Región
@@ -368,9 +386,11 @@ export function validarProveedor(
     errores.push("Región debe ser US o UK");
   }
 
-  // Especialidades
+  // Especialidades (obligatorias, no vacío)
   if (!Array.isArray(proveedor.especialidades)) {
     errores.push("Especialidades debe ser un array");
+  } else if (proveedor.especialidades.length === 0) {
+    errores.push("Especialidades no puede estar vacío");
   } else {
     for (const especialidad of proveedor.especialidades) {
       if (!esStringValido(especialidad)) {
@@ -393,10 +413,12 @@ export function validarProveedor(
  * Complejidad temporal: O(n) donde n es cantidad de arrays
  *
  * @param nota - Nota clínica a validar
+ * @param fechaHoy - Fecha actual (inyectada para testing)
  * @returns Resultado de validación
  */
 export function validarNotaClinica(
-  nota: NotaClinica
+  nota: NotaClinica,
+  fechaHoy: Date = new Date()
 ): ResultadoValidacion {
   const errores: string[] = [];
 
@@ -417,9 +439,18 @@ export function validarNotaClinica(
     errores.push("ID de proveedor inválido");
   }
 
-  // Fecha de creación
+  // Fecha de creación (debe ser hoy, mismo día)
   if (!esFechaValida(nota.fechaCreacion)) {
     errores.push("Fecha de creación inválida");
+  } else {
+    const hoy = new Date(fechaHoy);
+    hoy.setHours(0, 0, 0, 0);
+    const fechaNota = new Date(nota.fechaCreacion);
+    fechaNota.setHours(0, 0, 0, 0);
+    
+    if (fechaNota.getTime() !== hoy.getTime()) {
+      errores.push("Fecha de creación debe ser hoy");
+    }
   }
 
   // Tipo de nota

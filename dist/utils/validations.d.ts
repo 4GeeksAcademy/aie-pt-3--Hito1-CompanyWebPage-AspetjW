@@ -32,9 +32,10 @@ export declare function validarProveedor(proveedor: Proveedor): ResultadoValidac
  * Complejidad temporal: O(n) donde n es cantidad de arrays
  *
  * @param nota - Nota clínica a validar
+ * @param fechaHoy - Fecha actual (inyectada para testing)
  * @returns Resultado de validación
  */
-export declare function validarNotaClinica(nota: NotaClinica): ResultadoValidacion;
+export declare function validarNotaClinica(nota: NotaClinica, fechaHoy?: Date): ResultadoValidacion;
 /**
  * Valida una cita completa según reglas de negocio
  * Complejidad temporal: O(1)

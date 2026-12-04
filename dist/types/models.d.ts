@@ -64,8 +64,8 @@ export interface Paciente {
 }
 export interface FiltroPaciente {
     region?: "US" | "UK";
-    citas_faltadas_minimo?: number;
-    citas_faltadas_maximo?: number;
+    citasFaltadasMinimo?: number;
+    citasFaltadasMaximo?: number;
     puntuacionRiesgoMinima?: number;
     puntuacionRiesgoMaxima?: number;
     registradoDesde?: Date;
@@ -107,6 +107,16 @@ export interface ReporteDesempenoProveedor {
         reclamacionesEnviadas: number;
     }>;
     proveedoresPorRegion: Record<"US" | "UK", number>;
+    desempenoPorRegion: Array<{
+        region: "US" | "UK";
+        totalProveedores: number;
+        tasaDenegacionPromedio: number;
+        montoPromedioRegion: number;
+    }>;
+    especialidadesMasComunes: Array<{
+        especialidad: string;
+        cantidad: number;
+    }>;
 }
 export type TipoNota = "DIAGNOSTICO" | "EVOLUCION" | "ALTA" | "CONSULTA_EXTERNA";
 export interface NotaClinica {
@@ -149,6 +159,11 @@ export interface ReportePrediccionInasistencia {
     inasistenciasPorTipoVisita: Record<"PRESENCIAL" | "TELEMEDICA", number>;
     pacientesAltoRiesgo: number;
     correlacionEdadNoShow: number;
+    pacientesAltoRiesgoTop10: Array<{
+        idPaciente: string;
+        puntuacionRiesgo: number;
+        citasFaltadas: number;
+    }>;
 }
 export type Ordenamiento = "ASC" | "DESC";
 export interface OpcionesOrdenamiento<T> {
