@@ -210,6 +210,197 @@
 
 ---
 
+## 📊 Data Pipelines y Telemetría
+
+### Arquitectura de Eventos
+
+Todos los cambios en el sistema generan eventos de telemetría en la tabla `telemetry_events` (capturada en M2 de Telemetría). Este BRIEFING define cómo convertir esos eventos en reportes ejecutivos mediante **tres pipelines de datos independientes**, uno para cada área crítica de negocio.
+
+#### Tipos de Eventos Capturados
+
+**Dominio de Reclamaciones**:
+- `claim_created`: Reclamación nueva enviada
+  - `claim_id`, `provider_id`, `patient_id`, `amount`, `region`, `created_at`
+- `claim_status_changed`: Cambio de estado (ENVIADA → EN_REVISION → APROBADA/DENEGADA)
+  - `claim_id`, `old_status`, `new_status`, `updated_at`, `updated_by`
+- `claim_approved`: Reclamación aprobada (monto completo o parcial)
+  - `claim_id`, `approved_amount`, `approved_at`
+- `claim_rejected`: Reclamación denegada
+  - `claim_id`, `rejection_reasons` (array), `rejected_at`
+- `claim_appealed`: Apelación iniciada
+  - `claim_id`, `appeal_reason`, `appealed_at`, `appealed_by`
+
+**Dominio de Pacientes**:
+- `patient_registered`: Paciente nuevo en sistema
+  - `patient_id`, `region`, `registered_at`
+- `appointment_scheduled`: Cita programada
+  - `appointment_id`, `patient_id`, `provider_id`, `scheduled_date`, `appointment_type`, `scheduled_at`
+- `appointment_completed`: Cita asistida
+  - `appointment_id`, `patient_id`, `completed_at`
+- `appointment_no_show`: No-show (inasistencia)
+  - `appointment_id`, `patient_id`, `provider_id`, `no_show_at`
+
+**Dominio de Proveedores**:
+- `provider_added`: Proveedor registrado
+  - `provider_id`, `specialties`, `npi`, `region`, `added_at`
+- `provider_metrics_updated`: Actualización de métricas (volumen, tasas)
+  - `provider_id`, `monthly_volume`, `denial_rate`, `updated_at`
+
+---
+
+### Pipeline 1: Business Performance Report (Reporting de Reclamaciones)
+
+**Propósito**: Producir un reporte ejecutivo diario de desempeño de reclamaciones para Head of Claims y el CEO, respondiendo: "¿Cómo procesamos reclamaciones hoy? ¿Estamos cumpliendo SLAs?"
+
+**Frecuencia**: Diaria (00:30 UTC, después del cierre de día)
+
+**KPIs Producidos** (tabla destino: `reporting.claims_performance_daily`):
+- `report_date`: Fecha del reporte (DATE)
+- `total_claims_received`: Total de reclamaciones recibidas en el día (INT)
+- `total_amount_received`: Suma de montos (DECIMAL(15,2))
+- `claims_approved`: Reclamaciones aprobadas (INT)
+- `claims_approved_amount`: Suma de aprobados (DECIMAL)
+- `claims_denied`: Reclamaciones denegadas (INT)
+- `claims_denied_amount`: Suma de denegados (DECIMAL)
+- `claims_appealed`: Apelaciones iniciadas (INT)
+- `avg_processing_time_hours`: Tiempo medio (ENVIADA → APROBADA/DENEGADA) (DECIMAL)
+- `denial_rate_percent`: Tasa de denegación (denials / total) × 100 (DECIMAL)
+- `processing_sla_met`: ¿Cumplimos SLA < 72 horas? (BOOLEAN)
+- `by_region`: JSON con breakdown por US/UK
+- `created_at`: Timestamp de generación (TIMESTAMP)
+
+**Estrategia de Idempotencia**:
+- **Clave primaria**: `(report_date)` — cada día produce 1 fila
+- **Manejo de reintento**: Si falla durante carga, delete por `report_date` y reintentar (upsert por DELETE + INSERT)
+- **Eventos tardíos**: Las reclamaciones que llegan después de 00:30 se incluyen en el reporte del día siguiente
+
+**Tabla Fuente**: `telemetry_events` filtrada por:
+- `event_type IN ('claim_created', 'claim_status_changed', 'claim_approved', 'claim_rejected', 'claim_appealed')`
+- `created_at >= DATE_TRUNC('day', NOW() - INTERVAL '1 day')` AND `created_at < DATE_TRUNC('day', NOW())`
+
+---
+
+### Pipeline 2: Provider Performance Report (Desempeño de Proveedores)
+
+**Propósito**: Producir un reporte mensual de desempeño de proveedores, ranking y segmentación, respondiendo: "¿Qué proveedores están generando más reclamos? ¿Cuál es su tasa de denegación?"
+
+**Frecuencia**: Mensual (1º de cada mes a las 02:00 UTC, covering mes anterior)
+
+**KPIs Producidos** (tabla destino: `reporting.provider_performance_monthly`):
+- `report_month`: Año-mes (DATE, primer día del mes)
+- `provider_id`, `provider_name`, `npi`, `specialties` (JSON)
+- `total_claims`: Reclamaciones procesadas (INT)
+- `total_amount`: Suma de montos (DECIMAL)
+- `approved_claims`: Aprobadas (INT)
+- `denied_claims`: Denegadas (INT)
+- `denial_rate_percent`: Tasa de denegación (DECIMAL)
+- `avg_claim_amount`: Monto medio por reclamación (DECIMAL)
+- `region`: US o UK (VARCHAR)
+- `performance_tier`: Segmentación ("GOLD", "SILVER", "BRONZE", "REVIEW") basada en denial_rate y volumen
+- `created_at`: TIMESTAMP
+
+**Estrategia de Idempotencia**:
+- **Clave primaria**: `(report_month, provider_id)` — cada proveedor tiene 1 fila por mes
+- **Reintento**: Upsert por DELETE por `(report_month, provider_id)` + INSERT
+- **Eventos tardíos**: Las reclamaciones del mes se "cierran" el 1º del mes siguiente a las 02:00 UTC
+
+**Tabla Fuente**: `telemetry_events` filtrada por:
+- `event_type IN ('claim_created', 'claim_approved', 'claim_rejected')`
+- Mes objetivo (ej. EXTRACT(YEAR_MONTH FROM created_at) = '2026-12')
+
+---
+
+### Pipeline 3: Patient Risk Score Report (Predicción de Riesgo de No-Show)
+
+**Propósito**: Producir un reporte semanal de riesgo de no-show de pacientes, identificando quién tiene mayor probabilidad de faltar a citas, respondiendo: "¿A qué pacientes debemos enfocarnos en recordatorios?"
+
+**Frecuencia**: Semanal (cada lunes a las 03:00 UTC, covering semana anterior)
+
+**KPIs Producidos** (tabla destino: `reporting.patient_risk_scores_weekly`):
+- `report_week`: Lunes de la semana (DATE)
+- `patient_id`, `patient_age`, `region` (US/UK)
+- `historical_no_show_count`: Inasistencias en últimos 6 meses (INT)
+- `historical_total_appointments`: Total citas en últimos 6 meses (INT)
+- `historical_no_show_rate`: (no_shows / total) × 100 (DECIMAL)
+- `risk_score`: Puntuación 0-100 (INT)
+  - Fórmula: `(historical_no_show_rate × 0.5) + (age_factor × 0.3) + (region_factor × 0.2)`
+  - `age_factor`: >60 años → 20, 40-60 → 10, <40 → 5
+  - `region_factor`: UK → 15, US → 10
+- `risk_tier`: Categoría ("HIGH": >70, "MEDIUM": 40-70, "LOW": <40)
+- `upcoming_appointments_count`: Citas programadas para siguiente mes (INT)
+- `created_at`: TIMESTAMP
+
+**Estrategia de Idempotencia**:
+- **Clave primaria**: `(report_week, patient_id)` — cada paciente tiene 1 fila por semana
+- **Reintento**: Upsert por DELETE por `(report_week, patient_id)` + INSERT
+- **Eventos tardíos**: Las inasistencias se consolidan el lunes siguiente
+
+**Tabla Fuente**: `telemetry_events` filtrada por:
+- `event_type IN ('appointment_completed', 'appointment_no_show')`
+- Histórico de 6 meses previos al lunes de la semana de reporte
+
+---
+
+### Integración: Endpoints de Consumo
+
+Los tres pipelines producen sus resultados en tablas bajo el esquema `reporting`, separadas de `telemetry_events` y del reporte técnico de telemetría (`GET /telemetry/report`).
+
+**Endpoints nuevos en `services/reporting/`** (separado de `services/telemetry/`):
+
+1. **GET /reporting/claims/performance**
+   - Query: `?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD&region=US|UK` (default: últimos 30 días)
+   - Response: Array de `reporting.claims_performance_daily`
+   - Consumidor: Head of Claims, CEO
+
+2. **GET /reporting/providers/performance**
+   - Query: `?report_month=YYYY-MM&performance_tier=GOLD|SILVER|BRONZE|REVIEW` (default: mes anterior)
+   - Response: Array de `reporting.provider_performance_monthly` ordenado por denial_rate descendente
+   - Consumidor: Chief Medical Officer, Ops
+
+3. **GET /reporting/patients/risk-scores**
+   - Query: `?report_week=YYYY-MM-DD&risk_tier=HIGH|MEDIUM|LOW&region=US|UK` (default: semana anterior)
+   - Response: Array de `reporting.patient_risk_scores_weekly` ordenado por risk_score descendente
+   - Consumidor: Patient Engagement, Ops
+
+4. **POST /reporting/trigger-manual** (admin only)
+   - Body: `{ "pipeline": "claims|providers|patients", "force_recompute": true }`
+   - Response: `{ "job_id", "status", "scheduled_at" }`
+   - Disparador manual si se requiere regenerar un reporte
+
+---
+
+### Log de Ejecución (Auditoría del Pipeline)
+
+Cada corrida del pipeline registra una entrada en `reporting.pipeline_execution_log`:
+
+```sql
+CREATE TABLE reporting.pipeline_execution_log (
+  execution_id UUID PRIMARY KEY,
+  pipeline_name VARCHAR(50),          -- 'claims', 'providers', 'patients'
+  report_date DATE,                    -- Fecha del reporte generado
+  started_at TIMESTAMP WITH TIME ZONE,
+  completed_at TIMESTAMP WITH TIME ZONE,
+  status VARCHAR(20),                  -- 'RUNNING', 'COMPLETED', 'FAILED'
+  records_processed INT,
+  records_loaded INT,
+  error_message TEXT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+```
+
+Mínimos campos registrados por corrida:
+- `execution_id`: ID único (UUID)
+- `pipeline_name`: Qué pipeline corrió
+- `report_date`: Cobertura de qué período
+- `started_at` / `completed_at`: Duración
+- `status`: Resultado (COMPLETED, FAILED, PARTIAL)
+- `records_processed` / `records_loaded`: Volumen procesado vs. cargado
+- `error_message`: Si falló, qué salió mal
+
+**Propósito**: Auditar, debuggear, detectar gaps de datos o fallos silenciosos
+
+---
+
 ## 🛠️ Stack Tecnológico
 
 ### Backend

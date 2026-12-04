@@ -1,0 +1,36 @@
+# Hito 6 — Pipeline de Desempeño de Negocio
+# Requirements para Phase 2+ (Prefect flows, tasks, endpoints)
+
+# Core Orchestration
+prefect==2.14.0
+prefect-sqlalchemy==0.3.0
+
+# Data Processing & Database
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+pandas==2.1.1
+alembic==1.12.1
+
+# Web Framework (FastAPI)
+fastapi==0.104.1
+uvicorn==0.24.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Utilities
+python-dotenv==1.0.0
+python-dateutil==2.8.2
+pytz==2023.3
+
+# Optional: Data validation & transformation
+marshmallow==3.20.1
+
+# Development & Testing (optional)
+pytest==7.4.3
+pytest-asyncio==0.21.1
+httpx==0.25.2
+black==23.12.0
+flake8==6.1.0
+
+# Monitoring & Logging
+python-json-logger==2.0.7
