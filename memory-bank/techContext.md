@@ -92,52 +92,46 @@ HealthCore/
 │   └── tsconfig.json
 │
 ├── uis/                                  ← Interfaces de Usuario
-│   ├── website/                          ← Sitio corporativo público
+│   ├── talent-pipeline-tracker/          ← M3: Gestión de candidatos (COMPLETADO)
 │   │   ├── package.json
-│   │   ├── index.html
-│   │   ├── styles/
-│   │   ├── assets/
-│   │   └── ...
+│   │   ├── tsconfig.json
+│   │   ├── next.config.js
+│   │   ├── tailwind.config.js
+│   │   │
+│   │   ├── types/
+│   │   │   └── candidate.ts              ← Tipos de candidatos
+│   │   │
+│   │   ├── lib/
+│   │   │   └── api.ts                    ← Funciones de API async/await
+│   │   │
+│   │   ├── app/
+│   │   │   ├── layout.tsx                ← Layout principal
+│   │   │   ├── page.tsx                  ← Listado con filtros y búsqueda
+│   │   │   ├── loading.tsx               ← Estados de carga
+│   │   │   └── candidates/
+│   │   │       └── [id]/
+│   │   │           ├── page.tsx          ← Detalle + edición + notas CRUD
+│   │   │           └── loading.tsx
+│   │   │
+│   │   ├── components/
+│   │   │   ├── CandidateTable.tsx
+│   │   │   ├── CandidateCard.tsx
+│   │   │   ├── CandidateForm.tsx
+│   │   │   ├── NotesList.tsx
+│   │   │   ├── Filter.tsx
+│   │   │   ├── SearchBar.tsx
+│   │   │   └── ...
+│   │   │
+│   │   ├── public/
+│   │   │   └── favicon.ico
+│   │   │
+│   │   └── .env.local
 │   │
-│   ├── backoffice/                       ← Panel administrativo (futuro)
-│   │   ├── package.json
-│   │   ├── src/
-│   │   └── ...
+│   ├── website/                          ← 🚀 Futuro (M5+): Sitio corporativo público
+│   │   └── [Estructura a definir en M5]
 │   │
-│   └── talent-pipeline-tracker/          ← M3: Gestión de candidatos (COMPLETADO)
-│       ├── package.json
-│       ├── tsconfig.json
-│       ├── next.config.js
-│       ├── tailwind.config.js
-│       │
-│       ├── types/
-│       │   └── candidate.ts              ← Tipos de candidatos
-│       │
-│       ├── lib/
-│       │   └── api.ts                    ← Funciones de API async/await
-│       │
-│       ├── app/
-│       │   ├── layout.tsx                ← Layout principal
-│       │   ├── page.tsx                  ← Listado con filtros y búsqueda
-│       │   ├── loading.tsx               ← Estados de carga
-│       │   └── candidates/
-│       │       └── [id]/
-│       │           ├── page.tsx          ← Detalle + edición + notas CRUD
-│       │           └── loading.tsx
-│       │
-│       ├── components/
-│       │   ├── CandidateTable.tsx
-│       │   ├── CandidateCard.tsx
-│       │   ├── CandidateForm.tsx
-│       │   ├── NotesList.tsx
-│       │   ├── Filter.tsx
-│       │   ├── SearchBar.tsx
-│       │   └── ...
-│       │
-│       ├── public/
-│       │   └── favicon.ico
-│       │
-│       └── .env.local
+│   └── backoffice/                       ← 🚀 Futuro (M5+): Panel administrativo
+│       └── [Estructura a definir en M5]
 │
 ├── services/                             ← Backend (APIs)
 │   ├── README.md
@@ -169,7 +163,10 @@ HealthCore/
 └── ...otros (internals, assets, etc.)
 ```
 
-**Nota**: Se eliminan las carpetas inventadas (`services/claims-processor`, `services/ai-predictor`, `infra/`, `workflows/`). La estructura es la **realmente existente** en el monorepo.
+**Nota**: Se eliminan las carpetas inventadas (`services/claims-processor`, 
+`services/ai-predictor`, `infra/`). La carpeta `.github/workflows/` SÍ EXISTE y es 
+REAL. Futuro (M5+): `/uis/website` y `/uis/backoffice` están en roadmap pero no 
+existen aún en M4.
 
 ---
 

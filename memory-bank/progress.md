@@ -171,7 +171,8 @@
 
 **Cambios Críticos en M4**:
 - Mapeo del monorepo corregido: se eliminan `/services/claims-processor`, `/services/ai-predictor`, `/infra/`, `/workflows/` inventadas
-- Se confirma estructura real: `/services/api` (FastAPI), `/uis/website`, `/uis/backoffice`, `/uis/talent-pipeline-tracker`
+- Se confirma estructura real en M4: `/services/api` (FastAPI), `/uis/talent-pipeline-tracker`
+- Futuro M5+: `/uis/website` (corporativo), `/uis/backoffice` (admin)
 - Se establece Memory Bank como fuente única de verdad
 - Protocolo de agentes implementado con validación en 4 pasos secuenciales
 

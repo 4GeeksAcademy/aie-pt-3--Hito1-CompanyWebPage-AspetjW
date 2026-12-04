@@ -26,7 +26,8 @@ Este archivo define el protocolo de inicialización, flujo de trabajo y gobernan
 - ✓ Entender los 4 problemas críticos de HealthCore
 - ✓ Conocer el stack: Next.js (M3), TypeScript, Tailwind, Node.js, Python FastAPI
 - ✓ Ubicación exacta del monorepo:
-  - **Frontend**: `/uis/talent-pipeline-tracker` (Next.js), `/uis/website` (corporativo), `/uis/backoffice` (admin, futuro)
+  - **Frontend**: `/uis/talent-pipeline-tracker` (Next.js, M3 ✅ Completado)
+  - **Frontend (Futuro M5+)**: `/uis/website` (corporativo), `/uis/backoffice` (admin)
   - **Utilidades**: `/src/utils` (TypeScript puro, M2)
   - **Backend**: `/services/api` (FastAPI Python 3.11+)
 - ✓ Restricciones: sin Redux, sin `any`, TypeScript strict mode, sin CSS personalizado fuera de Tailwind
