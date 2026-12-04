@@ -1,6 +1,6 @@
 # 📚 Documentación del Proyecto — HealthCore (5 Milestones)
 
-**Estado:** 4/5 Milestones completados ✅ | 1 en desarrollo 🚀
+**Estado:** 4/5 Milestones completados ✅ | 1 en desarrollo 🚀 | Hito 6 (M6) iniciado 🚀
 
 ---
 
@@ -79,17 +79,37 @@ Configuración de gobernanza y contexto persistente para agentes de desarrollo.
 
 ---
 
-### **Milestone 5: Backend Services** 🚀
+### **Milestone 5: Backend Services** ✅
 API centralizada FastAPI para operaciones clínicas integrales.
 
-- **Status**: 🚀 En planificación
+- **Status**: ✅ Completado
 - **Stack**: FastAPI, SQLAlchemy, PostgreSQL, pytest
-- **Inicio previsto**: Diciembre 2024
-- **Fin esperado**: Febrero 2025
+- **LOC**: 2,500+
 - **Ubicación**: `services/`
 - **Documentación**:
   - 🎯 [Especificación del Hito](./04-MILESTONE-5/README.md)
   - 🚀 [Roadmap Detallado](./04-MILESTONE-5/README.md#plan-de-implementación)
+
+---
+
+### **Milestone 6: Backoffice Inventory & Hito 6** 🚀
+Interfaz de gestión de inventario interno (Backoffice Inventory Module) + Pipeline Design Fase 1.
+
+- **Status**: 🚀 En desarrollo
+- **Stack**: Next.js, React, TypeScript, Tailwind CSS v4, FastAPI integration
+- **Ubicación**: `uis/backoffice/`
+- **Fases**:
+  1. **Fase 1 — Pipeline Design & Inventory Integration** (actual): Capa de API, productos, órdenes (entrada/salida), historial
+  2. **Fase 2 — Dashboard & Reports** (futuro): Métricas en tiempo real, tendencias de stock, alertas
+  3. **Fase 3 — HealthCore Integration** (futuro): Correlación con pacientes/citas, predicción, auditoría HIPAA/GDPR
+- **Documentación**:
+  - 📖 [Resumen del Hito](./05-MILESTONE-6/00-M6-Phase-1-Overview.md)
+  - 🔌 [Integración con API](./05-MILESTONE-6/01-Inventory-Integration.md)
+  - 📦 [Página de Productos](./05-MILESTONE-6/02-Products-List-Page.md)
+  - 📥 [Formulario Orden de Entrada](./05-MILESTONE-6/03-Inbound-Orders-Form.md)
+  - 📤 [Formulario Orden de Salida](./05-MILESTONE-6/04-Outbound-Orders-Form.md)
+  - 📋 [Historial de Órdenes](./05-MILESTONE-6/05-Orders-History-Page.md)
+  - 🔐 [Protección de Rutas & Auth](./05-MILESTONE-6/06-Route-Protection-Auth.md)
 
 ---
 
@@ -128,7 +148,16 @@ docs/
 │   └── AGENTS-PROTOCOL.md
 │
 └── 04-MILESTONE-5/               ← M5: Backend Services
-    └── README.md                 (Planificación + especificación)
+    └── README.md                 (Especificación de API)
+│
+└── 05-MILESTONE-6/               ← M6: Backoffice Inventory (Fase 1)
+    ├── 00-M6-Phase-1-Overview.md
+    ├── 01-Inventory-Integration.md
+    ├── 02-Products-List-Page.md
+    ├── 03-Inbound-Orders-Form.md
+    ├── 04-Outbound-Orders-Form.md
+    ├── 05-Orders-History-Page.md
+    └── 06-Route-Protection-Auth.md
 ```
 
 ---
@@ -143,7 +172,8 @@ docs/
 | **2** | TypeScript Utils | Búsqueda, filtrado, validaciones | ✅ 45+ tests |
 | **3** | Talent Pipeline | UI Next.js con filtros y CRUD | ✅ Lighthouse 90+ |
 | **4** | AI-driven Eng | Memory Bank + Agents + Gobernanza | ✅ 100% doc |
-| **5** | Backend Services | API FastAPI completa | 🚀 Próx (Feb 2025) |
+| **5** | Backend Services | API FastAPI completa | ✅ 2,500+ LOC |
+| **6** | Backoffice Inv. (F1) | Integración API, Producto/Órdenes, Historial | 🚀 En progreso |
 
 ---
 
@@ -213,17 +243,18 @@ Capa 5: Backend (M5 🚀)
 ## 📊 Progreso General
 
 ```
-████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-Progreso: 80% (4 de 5 milestones completados)
+█████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+Progreso: 83% (5 de 6 milestones completados/en desarrollo)
 
 Milestone 1: ████████████████████ 100% ✅
 Milestone 2: ████████████████████ 100% ✅
 Milestone 3: ████████████████████ 100% ✅
 Milestone 4: ████████████████████ 100% ✅
-Milestone 5: ░░░░░░░░░░░░░░░░░░░░   0% 🚀
+Milestone 5: ████████████████████ 100% ✅
+Milestone 6: ██████░░░░░░░░░░░░░░  30% 🚀 (Fase 1 en progreso)
 ```
 
-**Próximos pasos**: Implementación de M5 (Backend FastAPI)
+**Próximos pasos**: Completar M6 Fase 1 (Backoffice Inventory) → M6 Fase 2 (Dashboard & Reports)
 
 ---
 
