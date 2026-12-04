@@ -7,8 +7,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
-import { Candidate, CandidateNote, STATUS_LABELS, STAGE_LABELS, STATUS_COLORS } from '@/types/candidate';
+import { Candidate, CandidateNote, CandidateStatus, CandidateStage, STATUS_LABELS, STAGE_LABELS, STATUS_COLORS } from '@/types/candidate';
 import {
   fetchCandidateById,
   fetchCandidateNotes,
@@ -109,8 +110,15 @@ export function CandidateDetail({ id }: { id: string }) {
     try {
       const updated = await updateCandidateStatus(id, newStatus as any);
       setCandidate(updated);
+      toast.success(`✅ Estado actualizado a ${STATUS_LABELS[newStatus as CandidateStatus]}`, {
+        description: 'El cambio ha sido guardado',
+      });
     } catch (err) {
-      setError(getErrorMessage(err));
+      const errorMsg = getErrorMessage(err);
+      setError(errorMsg);
+      toast.error('Error al cambiar estado', {
+        description: errorMsg,
+      });
     } finally {
       setStatusLoading(false);
     }
@@ -123,8 +131,15 @@ export function CandidateDetail({ id }: { id: string }) {
     try {
       const updated = await updateCandidateStage(id, newStage as any);
       setCandidate(updated);
+      toast.success(`✅ Etapa actualizada a ${STAGE_LABELS[newStage as CandidateStage]}`, {
+        description: 'El candidato ha sido movido',
+      });
     } catch (err) {
-      setError(getErrorMessage(err));
+      const errorMsg = getErrorMessage(err);
+      setError(errorMsg);
+      toast.error('Error al cambiar etapa', {
+        description: errorMsg,
+      });
     } finally {
       setStageLoading(false);
     }
@@ -183,8 +198,15 @@ export function CandidateDetail({ id }: { id: string }) {
 
       setCandidate(updated);
       setIsEditModalOpen(false);
+      toast.success('✅ Candidato actualizado exitosamente', {
+        description: 'Los cambios han sido guardados',
+      });
     } catch (err) {
-      setError(getErrorMessage(err));
+      const errorMsg = getErrorMessage(err);
+      setError(errorMsg);
+      toast.error('Error al actualizar candidato', {
+        description: errorMsg,
+      });
     } finally {
       setIsEditSubmitting(false);
     }
@@ -205,8 +227,15 @@ export function CandidateDetail({ id }: { id: string }) {
       setNotes((prev) => [...prev, newNote]);
       setNoteContent('');
       setIsNoteModalOpen(false);
+      toast.success('✅ Nota agregada exitosamente', {
+        description: 'La nota ha sido registrada',
+      });
     } catch (err) {
-      setError(getErrorMessage(err));
+      const errorMsg = getErrorMessage(err);
+      setError(errorMsg);
+      toast.error('Error al agregar nota', {
+        description: errorMsg,
+      });
     } finally {
       setIsNoteSubmitting(false);
     }
@@ -217,17 +246,19 @@ export function CandidateDetail({ id }: { id: string }) {
 
     setDeletingNoteId(noteId);
     setError(null);
-    setSuccessMessage(null);
 
     try {
       await deleteCandidateNote(id, noteId);
       setNotes((prev) => prev.filter((note) => note.id !== noteId));
-      setSuccessMessage('Nota eliminada correctamente');
-      
-      // Limpia el mensaje después de 3 segundos
-      setTimeout(() => setSuccessMessage(null), 3000);
+      toast.success('✅ Nota eliminada exitosamente', {
+        description: 'La nota ha sido removida del sistema',
+      });
     } catch (err) {
-      setError(getErrorMessage(err));
+      const errorMsg = getErrorMessage(err);
+      setError(errorMsg);
+      toast.error('Error al eliminar nota', {
+        description: errorMsg,
+      });
     } finally {
       setDeletingNoteId(null);
     }

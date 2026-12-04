@@ -8,6 +8,7 @@
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useCallback, useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 
 import { Candidate, CandidateStatus, CandidateStage, STATUS_LABELS, STAGE_LABELS, STATUS_COLORS } from '@/types/candidate';
 import { useCandidates } from '@/app/candidates/hooks/useCandidates';
@@ -161,8 +162,20 @@ export function CandidatesList() {
 
       // Refresca la lista de candidatos
       await refresh();
+
+      // Toast de éxito
+      toast.success(
+        `✅ Candidato ${newCandidate.first_name} ${newCandidate.last_name} creado exitosamente`,
+        {
+          description: 'El candidato ha sido registrado en el sistema',
+        }
+      );
     } catch (err) {
-      setSubmitError(getErrorMessage(err));
+      const errorMsg = getErrorMessage(err);
+      setSubmitError(errorMsg);
+      toast.error('Error al crear candidato', {
+        description: errorMsg,
+      });
     } finally {
       setIsSubmitting(false);
     }

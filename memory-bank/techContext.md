@@ -34,21 +34,21 @@
 
 ---
 
-## 📂 Mapeo del Monorepo
+## 📂 Mapeo del Monorepo (Actualizado)
 
 ```
 HealthCore/
-├── BRIEFING.md                           ← Contexto empresarial (M4)
+├── BRIEFING.md                           ← Contexto empresarial
 ├── AGENTS.md                             ← Protocolo de agentes (M4)
 │
-├── memory-bank/                          ← Memory Bank para agentes (M4)
+├── memory-bank/                          ← Memory Bank para agentes
 │   ├── projectbrief.md                   ← Visión y problemas de negocio
-│   ├── techContext.md                    ← Este archivo
+│   ├── techContext.md                    ← Este archivo (mapeo técnico)
 │   └── progress.md                       ← Estado de hitos y roadmap
 │
-├── .agents/                              ← Configuración de agentes (M4)
+├── .agents/                              ← Configuración de agentes
 │   ├── rules/
-│   │   └── git-workflow.md              ← Reglas de desarrollo
+│   │   └── git-workflow.md              ← Reglas obligatorias pre-commit
 │   └── skills/
 │       └── prepare-feature-pr/
 │           └── SKILL.md                  ← Skill de preparación de PR
@@ -66,96 +66,107 @@ HealthCore/
 │   │   ├── IMPLEMENTATION.md
 │   │   └── CHECKLIST.md
 │   │
-│   └── 02-MILESTONE-3/                   ← M3: Talent Pipeline Tracker
+│   ├── 02-MILESTONE-3/                   ← M3: Talent Pipeline Tracker
+│   │   ├── README.md
+│   │   ├── SETUP.md
+│   │   ├── ARCHITECTURE.md
+│   │   ├── COMPONENTS.md
+│   │   ├── API-ROUTES.md
+│   │   ├── TESTING.md
+│   │   ├── DEPLOYMENT.md
+│   │   └── TROUBLESHOOTING.md
+│   │
+│   └── 03-MILESTONE-4/                   ← M4: AI-driven Engineering
 │       ├── README.md
-│       ├── SETUP.md
-│       ├── ARCHITECTURE.md
-│       ├── COMPONENTS.md
-│       ├── API-ROUTES.md
-│       ├── TESTING.md
-│       ├── DEPLOYMENT.md
-│       └── TROUBLESHOOTING.md
+│       └── COMPLETION_SUMMARY.md
 │
 ├── src/                                  ← M2: Utilidades TypeScript
 │   ├── types/
-│   │   └── models.ts                     ← Interfaces HealthCore
+│   │   └── models.ts                     ← 5 interfaces: Reclamación, Paciente, etc.
 │   ├── utils/
-│   │   ├── search.ts                     ← Búsqueda lineal/binaria
-│   │   ├── collections.ts                ← Filtros, ordenamiento, agrupación
-│   │   ├── transformations.ts            ← Agregaciones y reportes
-│   │   └── validations.ts                ← Validación de reglas de negocio
+│   │   ├── search.ts                     ← Búsqueda lineal/binaria (O(n), O(log n))
+│   │   ├── collections.ts                ← Filtros, ordenamiento, agrupación, deduplicación
+│   │   ├── transformations.ts            ← Agregaciones, reportes, estadísticas
+│   │   └── validations.ts                ← Validación de reglas de negocio (15+ reglas)
 │   ├── index.ts                          ← Exportaciones barrel
 │   └── tsconfig.json
 │
 ├── uis/                                  ← Interfaces de Usuario
-│   ├── website/                          ← Sitio corporativo público (futuro)
-│   │   └── ...
+│   ├── talent-pipeline-tracker/          ← M3: Gestión de candidatos (COMPLETADO)
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   ├── next.config.js
+│   │   ├── tailwind.config.js
+│   │   │
+│   │   ├── types/
+│   │   │   └── candidate.ts              ← Tipos de candidatos
+│   │   │
+│   │   ├── lib/
+│   │   │   └── api.ts                    ← Funciones de API async/await
+│   │   │
+│   │   ├── app/
+│   │   │   ├── layout.tsx                ← Layout principal
+│   │   │   ├── page.tsx                  ← Listado con filtros y búsqueda
+│   │   │   ├── loading.tsx               ← Estados de carga
+│   │   │   └── candidates/
+│   │   │       └── [id]/
+│   │   │           ├── page.tsx          ← Detalle + edición + notas CRUD
+│   │   │           └── loading.tsx
+│   │   │
+│   │   ├── components/
+│   │   │   ├── CandidateTable.tsx
+│   │   │   ├── CandidateCard.tsx
+│   │   │   ├── CandidateForm.tsx
+│   │   │   ├── NotesList.tsx
+│   │   │   ├── Filter.tsx
+│   │   │   ├── SearchBar.tsx
+│   │   │   └── ...
+│   │   │
+│   │   ├── public/
+│   │   │   └── favicon.ico
+│   │   │
+│   │   └── .env.local
 │   │
-│   └── talent-pipeline-tracker/          ← M3: Gestión de candidatos
-│       ├── package.json
-│       ├── tsconfig.json
-│       ├── next.config.js
-│       ├── tailwind.config.js
-│       │
-│       ├── types/
-│       │   └── candidate.ts              ← Tipos de candidatos
-│       │
-│       ├── lib/
-│       │   └── api.ts                    ← Funciones de API
-│       │
-│       ├── app/
-│       │   ├── layout.tsx                ← Layout principal
-│       │   ├── page.tsx                  ← Listado de candidatos
-│       │   ├── loading.tsx               ← Estados de carga
-│       │   └── candidates/
-│       │       └── [id]/
-│       │           ├── page.tsx          ← Detalle de candidato
-│       │           └── loading.tsx
-│       │
-│       ├── components/
-│       │   ├── CandidateTable.tsx
-│       │   ├── CandidateCard.tsx
-│       │   ├── CandidateForm.tsx
-│       │   ├── NotesList.tsx
-│       │   ├── Filter.tsx
-│       │   ├── SearchBar.tsx
-│       │   └── ...
-│       │
-│       ├── public/
-│       │   └── favicon.ico
-│       │
-│       └── .env.local                    ← Configuración local
+│   ├── website/                          ← 🚀 Futuro (M5+): Sitio corporativo público
+│   │   └── [Estructura a definir en M5]
+│   │
+│   └── backoffice/                       ← 🚀 Futuro (M5+): Panel administrativo
+│       └── [Estructura a definir en M5]
 │
 ├── services/                             ← Backend (APIs)
-│   ├── claims-processor/                 ← Procesador de reclamaciones (futuro)
-│   │   ├── src/
-│   │   ├── Dockerfile
-│   │   └── package.json
+│   ├── README.md
 │   │
-│   └── ai-predictor/                     ← Modelos de IA (futuro)
-│       ├── src/
-│       ├── requirements.txt
-│       └── Dockerfile
+│   └── api/                              ← FastAPI (Python 3.11+)
+│       ├── tests/                        ← Tests unitarios (pytest)
+│       │   ├── conftest.py
+│       │   ├── test_auth.py
+│       │   ├── test_suppliers.py
+│       │   └── test_users.py
+│       │
+│       ├── main.py                       ← Punto de entrada FastAPI
+│       ├── requirements.txt              ← Dependencias Python
+│       ├── Dockerfile
+│       └── .env
 │
-├── infra/                                ← Configuración de infraestructura
-│   ├── docker-compose.yml
-│   ├── k8s/                              ← Manifiestos Kubernetes (futuro)
-│   └── terraform/                        ← IaC (futuro)
-│
-├── workflows/                            ← GitHub Actions
-│   ├── ci.yml                            ← CI/CD pipeline
-│   └── deploy.yml                        ← Deploy automático
-│
-├── package.json                          ← Dependencias raíz (workspace)
-├── tsconfig.json                         ← Configuración TypeScript
+├── package.json                          ← Dependencias raíz (workspace npm)
+├── tsconfig.json                         ← Configuración TypeScript strict
 ├── .eslintrc.json                        ← Configuración ESLint
 ├── prettier.config.js                    ← Configuración Prettier
 │
-└── .github/
-    ├── ISSUE_TEMPLATE/
-    ├── PULL_REQUEST_TEMPLATE/
-    └── workflows/
+├── .github/
+│   ├── workflows/
+│   │   ├── ci.yml                        ← CI/CD pipeline (GitHub Actions)
+│   │   └── deploy.yml                    ← Deploy automático
+│   ├── ISSUE_TEMPLATE/
+│   └── PULL_REQUEST_TEMPLATE/
+│
+└── ...otros (internals, assets, etc.)
 ```
+
+**Nota**: Se eliminan las carpetas inventadas (`services/claims-processor`, 
+`services/ai-predictor`, `infra/`). La carpeta `.github/workflows/` SÍ EXISTE y es 
+REAL. Futuro (M5+): `/uis/website` y `/uis/backoffice` están en roadmap pero no 
+existen aún en M4.
 
 ---
 
