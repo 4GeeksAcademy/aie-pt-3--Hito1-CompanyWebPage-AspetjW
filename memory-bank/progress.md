@@ -90,7 +90,8 @@
 **Estado**: COMPLETADO  
 **Rama**: `feat/milestone-3-talent-pipeline-tracker`  
 **Entregables**:
-- [x] Setup de Next.js 14 (App Router) con TypeScript + Tailwind CSS v4
+- [x] Setup de Next.js 16 (App Router) con TypeScript + Tailwind CSS v4
+- [x] Dependencia Sonner instalada para notificaciones toast
 - [x] `types/candidate.ts` - Interfaces de Candidato
 - [x] `lib/api.ts` - Servicios REST async/await
 - [x] `app/page.tsx` - Listado de candidatos con:
@@ -98,13 +99,14 @@
   - Filtros por estado y etapa (useSearchParams)
   - Búsqueda por nombre/email (reactiva)
   - Botón para registrar nuevos candidatos
+  - Branding HealthCore (logo, colores corporativos, gradiente)
   - Estados: loading, vacío, error
   
 - [x] `app/candidates/[id]/page.tsx` - Detalle de candidato con:
   - Visualización completa de campos
-  - Cambio de estado/etapa con PATCH
-  - Formulario de edición con PUT
-  - Gestión CRUD de notas (GET, POST, DELETE)
+  - Cambio de estado/etapa con PATCH + toast de confirmación
+  - Formulario de edición con PUT + toast de confirmación
+  - Gestión CRUD de notas (GET, POST, DELETE) + toasts
   
 - [x] Componentes modulares:
   - CandidateTable, CandidateCard
@@ -112,6 +114,19 @@
   - Filter, SearchBar
   - Loading skeletons
   
+- [x] Feedback Visual (Toasts):
+  - ✅ Crear candidato: "Candidato [nombre] creado exitosamente"
+  - ✅ Editar candidato: "Candidato actualizado exitosamente"
+  - ✅ Cambio de estado: "Estado actualizado a [status]"
+  - ✅ Cambio de etapa: "Etapa actualizada a [stage]"
+  - ✅ Agregar nota: "Nota agregada exitosamente"
+  - ✅ Eliminar nota: "Nota eliminada exitosamente"
+  - ✅ Errores con descripción específica
+  
+- [x] Documentación de Contexto:
+  - `docs/00-CONTEXT/BRIEFING-M3.md` - Especificación completa HealthCore
+  - `uis/talent-pipeline-tracker/ENV_TEMPLATE.md` - Template de variables de entorno
+
 - [x] Manejo de errores y estados
 - [x] TypeScript strict sin `any`
 
@@ -120,11 +135,14 @@
 - 8+ componentes reutilizables
 - 100% de cobertura de routes
 - 0 errores TypeScript
+- 6+ toasts de feedback visual (success + error)
 
 **Lecciones Aprendidas**:
 - App Router de Next.js simplifica routing dinámico
 - useSearchParams mantiene estado en URL sin page reload
 - Componentes pequeños facilitan mantenibilidad
+- Sonner ofrece UX superior a alertas nativas
+- Feedback visual inmediato mejora percepción de responsividad
 
 ---
 
