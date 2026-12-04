@@ -3,10 +3,12 @@
 ## 📊 Estado Actual (4 de diciembre de 2026)
 
 ### Resumen Ejecutivo
-- **Milestones Completados**: 4 de 7 (57%)
-- **Líneas de Código**: 1,888 LOC (M2) + 2,500+ LOC (M3) + 500+ LOC (M4)
-- **Documentación**: 23+ archivos Markdown
-- **Estado General**: 🟢 Completado (M1-M4) | Pronto para Fase 2 (M5-M7)
+- **Milestones Completados**: 4 de 8 (50%)
+- **Milestones En Progreso**: 2 de 8 (M5 backoffice, M6 Fase 1 pipeline design)
+- **Líneas de Código**: 4,888+ LOC (M2-M4)
+- **Documentación**: 25+ archivos Markdown
+- **Diseño de Pipelines**: 2 archivos especificación (PART1 + PART2) ~36KB
+- **Estado General**: 🟢 Completado (M1-M4) | 🟡 En Progreso (M5-M6 Fase 1) | Listos para Fase 2 (M6 Fase 2-3)
 
 ---
 
@@ -178,22 +180,69 @@
 
 ---
 
-## 📋 Hitos Próximos (Futuro)
+## 🚧 Hitos en Progreso
 
-### **M5** - Dashboard de Analytics
-**Fecha Estimada**: Diciembre 2026  
-**Ámbito**: Visualización de Reclamaciones + Riesgo de Pacientes  
-**Tech Stack**: React + D3.js / Chart.js  
-**Entregables**:
-- Dashboard interactivo con KPIs
-- Gráficos de distribución de reclamaciones
-- Heatmap de riesgo por región
-- Exportación de reportes (PDF, CSV)
+### **M5** ⏳ Backoffice: Interfaz de Gestión de Inventario (Hito 5)
+**Fecha Inicio**: 4 de diciembre de 2026  
+**Fecha Estimada**: 11 de diciembre de 2026  
+**Rama**: `feat/milestone-5-backoffice-inventory`  
+**Ámbito**: Interfaz interna para personal de operaciones  
+**Tech Stack**: Next.js + React + Tailwind CSS v4  
+**Entregables Esperados**:
+- [x] Lectura de COMPANY-BRIEFING.md previo a desarrollo
+- [x] Módulo centralizado de integración con API (`lib/inventory.ts`)
+- [ ] Página de productos (`/backoffice/inventory/products`) con stock visual
+- [ ] Formulario de orden de entrada (`/backoffice/inventory/orders/inbound`)
+- [ ] Formulario de orden de salida (`/backoffice/inventory/orders/outbound`) + stock reactivo
+- [ ] Página de historial (`/backoffice/inventory/orders`) de solo lectura
+- [ ] Protección de rutas (redirigir a login no-autenticados)
+- [ ] Gestión de errores API 400/500 con mensajes legibles
+- [ ] Colores e indicadores visuales de stock bajo
+
+**Status**: 🟡 En progreso — Fase 1 iniciada (diseño de API module)
 
 ---
 
-### **M6** - Notificaciones en Tiempo Real
-**Fecha Estimada**: Diciembre 2026  
+### **M6** ✅ Pipeline de Desempeño de Negocio (Hito 6, Parte 1 de 3)
+**Fecha Inicio**: 25 de noviembre de 2026  
+**Fecha Completado (Fase 1)**: 4 de diciembre de 2026  
+**Rama**: N/A (documentación pura en esta fase)  
+**Ámbito**: Diseño de ETL pipeline para reportes ejecutivos  
+**Tech Stack**: Python Prefect 2.x + FastAPI + PostgreSQL  
+**Entregables Completados (Fase 1)**:
+- [x] BRIEFING.md expandido con "📊 Data Pipelines y Telemetría" section
+  - 6 tipos de eventos definidos (claims, patients, providers)
+  - 3 pipelines independientes especificados
+  - Tablas `reporting.*` esquematizadas
+  - Endpoints `/reporting/*` diseñados
+  - Estrategia de auditoría definida
+  
+- [x] `services/pipelines/PIPELINE_DESIGN_PART1.md` creado
+  - **Phase 1**: Análisis del estado actual (gap analysis)
+  - **Phase 2**: Diseño detallado de 3 pipelines
+    - Pipeline 1: Claims Performance Report (diario)
+    - Pipeline 2: Provider Performance Report (mensual)
+    - Pipeline 3: Patient Risk Scores (semanal)
+  - **Phase 3**: Resiliencia, idempotencia, eventos tardíos
+  - Tabla de auditoría `pipeline_execution_log` especificada
+  
+- [x] `services/pipelines/PIPELINE_DESIGN_PART2.md` creado
+  - **Phase 4**: Mapeo Prefect 2.x (flows, tasks, blocks)
+  - **Phase 5**: Endpoints FastAPI (5 rutas, autenticación, paginación)
+  - Código pseudocódigo para tasks (extract, transform, load, audit)
+  - Esquemas Pydantic y modelos SQLAlchemy
+  - Checklist de validación completo
+
+**Próximas Fases (M6 Parte 2-3)**:
+- [ ] Phase 2 (Implementación): Crear tablas BD, implementar flows, deploy
+- [ ] Phase 3 (Testing): E2E tests, validación de pipelines, monitoreo
+
+**Status**: 🟢 Fase 1 Completa — Listos para Fase 2 (implementación técnica)
+
+---
+
+### **M7** - Notificaciones en Tiempo Real (Hito 7)
+**Fecha Estimada**: Enero 2027  
 **Ámbito**: WebSocket para actualizaciones live  
 **Tech Stack**: Socket.io / ws  
 **Entregables**:
@@ -203,7 +252,7 @@
 
 ---
 
-### **M7** - Integración de Modelos de IA Predictiva
+### **M8** - Integración de Modelos de IA Predictiva (Hito 8)
 **Fecha Estimada**: Enero 2027  
 **Ámbito**: Modelos de ML para predicción de no-show  
 **Tech Stack**: Python FastAPI + TensorFlow/PyTorch  
@@ -216,16 +265,18 @@
 
 ## 📊 Estadísticas Acumuladas
 
-| Métrica | M1 | M2 | M3 | M4 | Total |
-|---------|----|----|-----|-------|-------|
-| Líneas de Código | - | 1,888 | 2,500+ | 500+ | **~4,888** |
-| Funciones Públicas | - | 15+ | 8+ | 3+ | **26+** |
-| Interfaces/Tipos | 5 | 5 | 3 | - | **13** |
-| Componentes React | - | - | 8+ | - | **8+** |
-| Archivos Markdown | 1 | 10 | 5 | 7+ | **23+** |
-| Errores TypeScript | 0 | 0 | 0 | 0 | **0** |
-| Coverage de Tests | - | 80% | 60% | - | **~70%** |
-| **Milestones Completados** | 1 | 2 | 3 | **4** | **4/7 (57%)** |
+| Métrica | M1 | M2 | M3 | M4 | M5 | M6 | Total |
+|---------|----|----|-----|-------|-----|------|-------|
+| Líneas de Código | - | 1,888 | 2,500+ | 500+ | TBD | Diseño | **~4,888+** |
+| Funciones Públicas | - | 15+ | 8+ | 3+ | TBD | 10+ (diseño) | **36+** |
+| Interfaces/Tipos | 5 | 5 | 3 | - | TBD | 4+ (Pydantic) | **17+** |
+| Componentes React | - | - | 8+ | - | TBD | - | **8+** |
+| Archivos Markdown | 1 | 10 | 5 | 7+ | TBD | 2 (PART1/2) | **25+** |
+| Endpoints API | - | - | - | - | 4 | 5 (diseño) | **9** |
+| Errores TypeScript | 0 | 0 | 0 | 0 | TBD | N/A | **0** |
+| Coverage de Tests | - | 80% | 60% | - | TBD | N/A | **~70%** |
+| **Milestones Completados** | 1 | 2 | 3 | 4 | - | Fase 1 ✅ | **4/8 (50%)** |
+| **Milestones En Progreso** | - | - | - | - | 1 (M5) | 1 (M6 Fase 1) | **2/8** |
 
 ---
 
@@ -281,29 +332,33 @@
 
 ---
 
-## 🚀 Próximos Pasos (M5+)
+## 🚀 Próximos Pasos
 
-La fase M1-M4 está completa. Los siguientes hitos se ejecutarán con el protocolo establecido en AGENTS.md:
+### Inmediatos (Semana del 4-11 de diciembre)
 
+**M5 Backoffice Inventory** (En progreso):
 ```
-M5: Dashboard de Analytics
-  [ ] Diseño de wireframes
-  [ ] Componentes de KPIs (tarjetas)
-  [ ] Integración con `/services/api` FastAPI
-  [ ] Gráficos con Chart.js / D3.js
-  [ ] Deploy a Vercel
+[ ] Crear lib/inventory.ts con módulo centralizado de API
+[ ] Implementar página /backoffice/inventory/products
+[ ] Implementar formulario /backoffice/inventory/orders/inbound
+[ ] Implementar formulario /backoffice/inventory/orders/outbound (con stock reactivo)
+[ ] Implementar página /backoffice/inventory/orders (historial)
+[ ] Protección de rutas (auth check)
+[ ] Validación completa de errores 400/500
+[ ] Indicadores visuales de stock bajo
+[ ] Deploy a staging + testing manual
+```
 
-M6: Notificaciones en Tiempo Real
-  [ ] Setup WebSocket (Socket.io)
-  [ ] Backend en `/services/api`
-  [ ] Cliente en `/uis/backoffice`
-  [ ] Alertas para reclamaciones críticas
-
-M7: Modelos de IA Predictiva
-  [ ] Implementar modelos en `/services/api` (Python)
-  [ ] API de predicción de no-show
-  [ ] Integración en Dashboard
-  [ ] Reentrenamiento automático (mensual)
+**M6 Fase 2 - Pipeline de Desempeño (Próximo)**:
+```
+[ ] Crear tablas reporting.* en base de datos (DDL scripts)
+[ ] Instalar Prefect 2.x en services/pipelines/
+[ ] Implementar flows en services/pipelines/flows/
+[ ] Implementar tasks en services/pipelines/tasks/
+[ ] Deploy de deployments (schedules: daily, monthly, weekly)
+[ ] Implementar endpoints FastAPI en services/reporting/
+[ ] Testing: E2E para cada pipeline
+[ ] Monitoreo y alertas en Prefect UI
 ```
 
 Cada milestone seguirá el flujo pre-commit de AGENTS.md (Type check → Lint → Test → Review BRIEFING)
